@@ -958,6 +958,7 @@ export type Database = {
           visa_required: boolean | null
           was_referred: boolean | null
           willing_to_relocate: boolean | null
+          willing_to_travel: boolean | null
           work_authorized_countries: string[]
           worked_here_before: boolean | null
           zip_code: string | null
@@ -1026,6 +1027,7 @@ export type Database = {
           visa_required?: boolean | null
           was_referred?: boolean | null
           willing_to_relocate?: boolean | null
+          willing_to_travel?: boolean | null
           work_authorized_countries?: string[]
           worked_here_before?: boolean | null
           zip_code?: string | null
@@ -1093,6 +1095,7 @@ export type Database = {
           visa_required?: boolean | null
           was_referred?: boolean | null
           willing_to_relocate?: boolean | null
+          willing_to_travel?: boolean | null
           work_authorized_countries?: string[]
           worked_here_before?: boolean | null
           zip_code?: string | null
