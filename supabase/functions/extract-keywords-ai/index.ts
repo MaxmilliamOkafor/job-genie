@@ -446,6 +446,12 @@ serve(async (req) => {
 
     const hard = [...(keywords.required_skills || []), ...(keywords.tools_and_platforms || []), ...(keywords.education_requirements || []), ...(keywords.industry_keywords || [])];
     if (!result.total || !hard.length) return fallback();
+    // A bucket name does not turn a soft trait into a technical requirement.
+    // The literal pass must survive even when the model returned only traits.
+    if (allowed.length && !hard.some((term) => allowed.some((literal) => literal.toLowerCase() === String(term).toLowerCase()))) return fallback();
+    result.all = [...new Set([...allowed, ...result.all])];
+    result.highPriority = [...new Set([...allowed, ...result.highPriority])];
+    result.total = result.all.length;
 
     return new Response(JSON.stringify({
       ...result,

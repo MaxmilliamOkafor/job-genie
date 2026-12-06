@@ -329,7 +329,7 @@ export interface EvidenceLetterInput {
 }
 
 const SALES_EVIDENCE = /\b(pre[- ]sales|bids?|quota|account executive|business development|selling)\b/i;
-const cleanBullet = (value: unknown) => String(value || "").replace(/^\s*[-•*]\s*/, "").replace(/\s+/g, " ").trim().replace(/[.;]+$/, "");
+const cleanBullet = (value: unknown) => String(value || "").replace(/^\s*[-•*]\s*/, "").replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, " ").trim().replace(/[.;]+$/, "");
 const roleBullets = (role: EvidenceRole): string[] => {
   if (Array.isArray(role?.bullets)) return role.bullets.map(cleanBullet).filter(Boolean);
   return String(role?.description || "").split(/\r?\n/).map(cleanBullet).filter(Boolean);
@@ -387,7 +387,7 @@ export function buildEvidenceLetter(input: EvidenceLetterInput): string {
   });
   const current = input.roles[currentIndex >= 0 ? currentIndex : 0];
   const ranked = (item: EvidenceRole) => roleBullets(item)
-    .map((text, index) => ({ text, index, score: bulletScore(text, postingWords, postingPairs, titleWords, salesRole) }))
+    .map((text, index) => ({ text, index, score: bulletScore(text, postingWords, postingPairs, titleWords, salesRole) + duties.filter((term) => termInText(term, text)).length * 12 - (!salesRole && /\bmentor|junior engineers/i.test(text) && !/\bmentor/i.test(input.posting) ? 12 : 0) }))
     .sort((a, b) => b.score - a.score || a.index - b.index);
   const currentBullets = ranked(current).slice(0, 2);
   if (!currentBullets.length) return "";

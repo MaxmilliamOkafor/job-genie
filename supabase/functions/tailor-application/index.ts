@@ -1,5 +1,5 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { postingInput, literalPostingTerms, coreRequirements } from '../_shared/postingText.ts';
+import { postingInput, literalPostingTerms, coreRequirements, restorePostingLines } from '../_shared/postingText.ts';
 import { CV_SYSTEM_PROMPT, cvGenerationPrompt, oneNetworkRetry } from '../_shared/fastTailoring.ts';
 import { employerBrand, handsOnTerm, toolsFirstSkills, uniqueSummaryTools, educationWording, limitCvBullets } from '../_shared/decemberRules.ts';
 import { oracleJob, readOraclePosting } from '../_shared/oracleRecruiting.ts';
@@ -2288,7 +2288,7 @@ const handleTailor = async (req: Request): Promise<Response> => {
     const {
       jobTitle,
       company,
-      description: originalDescription,
+      description: rawDescription,
       requirements,
       requiredTerms: unfilteredRequiredTerms,
       location,
@@ -2301,6 +2301,7 @@ const handleTailor = async (req: Request): Promise<Response> => {
       screenerCriteria,
       careerFocus,
     } = validateRequest(rawData);
+    const originalDescription = restorePostingLines(rawDescription);
     const keywordStarted = Date.now();
     const preparedPosting = postingInput(originalDescription);
     if (preparedPosting.noticeOnly) return new Response(JSON.stringify({ error: 'This page contains only a cookie, privacy or recruitment-database notice, not the job description.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });

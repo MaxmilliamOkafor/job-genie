@@ -5,13 +5,14 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const whole = (text: string, term: string) => new RegExp(`(?<![\\w+#])${escape(term)}(?![\\w+#])`, 'i').test(text);
 export const NON_SKILLS = /^(?:roadmaps?|strategy|governance|audit|stakeholder management|architecture direction|software engineering|scalability)$/i;
 export function handsOnTerm(term: string): boolean {
-  return !NON_SKILLS.test(term.trim()) && !isSoftCapability(term) && !/^(?:Agile|Scrum|Agile\/Scrum|Kanban)$/i.test(term.trim());
+  return !NON_SKILLS.test(term.trim()) && !isSoftCapability(term) && !/^(?:Agile|Scrum|Agile\/Scrum|Kanban|client|delivery|Network|Cloud|pre-sales|consulting)$/i.test(term.trim());
 }
 
 export function employerBrand(raw: string): string {
   const text = String(raw || '').trim().replace(/^[-|]+\s*/, '');
   if (/\bMcKesson\b/i.test(text)) return 'McKesson';
   if (/\bDell Technologies\b/i.test(text)) return 'Dell Technologies';
+  if (/^Dell$/i.test(text)) return 'Dell Technologies';
   return text.replace(/\s+(?:Inc\.?|Ltd\.?|Limited|LLC|PLC|Corporation)\b.*$/i, '').trim();
 }
 
@@ -52,7 +53,7 @@ export function toolsFirstSkills(cv: string): string {
 
 /** Repeated product names in outcome prose refer back to the already named technology. */
 export function uniqueSummaryTools(summary: string): string {
-  let result = proseCase(summary);
+  let result = proseCase(summary.replace(/\s*\([^)]*\)/g, ''));
   const terms = literalPostingTerms(result).filter(handsOnTerm).sort((a, b) => b.length - a.length);
   for (const term of terms) {
     let seen = false;
