@@ -6,6 +6,7 @@ import { profileAnswer } from '../supabase/functions/_shared/applicationAnswers'
 import { oneNetworkRetry } from '../supabase/functions/_shared/fastTailoring';
 import { verificationCode, verificationSince, senderMatches } from '../supabase/functions/_shared/verificationMail';
 import { buildMemoryPayload, matchAnswer } from '../src/lib/screeningAnswers';
+import equinixPosting from './fixtures/equinixJR165024.json';
 
 describe('6 December posting requirements', () => {
   const equinix = 'Equinix JR-165024 The roleOur team builds backend services. Core Skills and Qualifications Java, distributed systems, APIs, CI/CD and MongoDB. About You Experience with Kubernetes and AWS. Benefits Paid leave and cookie preferences.';
@@ -13,6 +14,14 @@ describe('6 December posting requirements', () => {
     const result = fallbackKeywords(equinix);
     expect(result.source).toBe('fallback');
     for (const tool of ['Java', 'APIs', 'CI/CD', 'MongoDB', 'Kubernetes', 'AWS']) expect(result.all).toContain(tool);
+  });
+  test('actual Equinix JR-165024 retains technical pre-sales methods without inventing tools', () => {
+    const result = fallbackKeywords(equinixPosting.description);
+    expect(result.source).toBe('fallback');
+    expect(result.all).toContain('RFI/P/Q');
+    expect(result.all).toContain('technical solution design');
+    expect(result.all).not.toContain('Java');
+    expect(result.all).not.toContain('communication');
   });
   test('repairs real joins but not MongoDB', () => { expect(restorePostingLines('roleOur MongoDB')).toBe('role\nOur MongoDB'); });
   test('rejects privacy/cookie-only pages', () => { expect(postingInput('Cookie Policy Accept all cookies. OneTrust manages your personal data and recruitment database.').noticeOnly).toBe(true); });

@@ -4552,6 +4552,7 @@ ${
       targetTitle: jobTitle || "",
       careerFocus,
       requirements: summaryRequirements([...new Set([...requiredTerms, ...jdKeywords.allKeywords])].filter(handsOnTerm), description),
+      coreRequirementTerms: coreTerms,
       experienceBullets: experienceBulletsOf(result.tailoredResume || ""),
       outcomeBullets: profileRoles.flatMap((role: any) =>
         Array.isArray(role?.bullets)

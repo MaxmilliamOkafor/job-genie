@@ -1,5 +1,12 @@
 # Project architecture rules
 
+- Profile reads never persist repairs; only explicit saves write normalised postcodes, because page visits must not alter saved evidence.
+- Tailoring uses one bounded CV model call with at most one immediate network retry, and an independent pure evidence letter; serial model revisions cannot consume the run budget.
+- Posting repair, literal keyword fallback and mandatory-block parsing share postingText; this keeps extraction, summaries and timing input consistent.
+- Oracle employer-domain links use the shared oracleRecruiting normaliser and same-host feed reader with public HTTPS destinations only; application suffixes identify the same vacancy.
+- Application answers use the caller's saved profile and exact confirmed non-factual answers only; identity, country eligibility and secrets cannot be overridden by learned answers.
+- Verification mail uses owner-scoped server tokens and a fifteen-minute window, returning only code/from/time with no-store responses; message bodies and codes never reach logs.
+
 - Tailoring coverage, required-work-history reporting and revision-gap ordering use shared pure coverage helpers so tests exercise deployed logic.
 - CV plain-wording clean-up uses a pure helper in tailoring guards before letter generation and after review edits so tests exercise the exported wording.
 - Document exports share text sanitisation and candidate-only property helpers under generate-pdf so PDF and Word output follow the same integrity rules.

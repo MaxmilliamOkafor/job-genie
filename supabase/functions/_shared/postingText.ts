@@ -40,11 +40,18 @@ export function literalPostingTerms(raw: string): string[] {
     if (term === 'Go' && !/\b(?:Go(?:lang)?(?:\s+(?:language|programming))?|Python|Java|Rust)\b\s*(?:[,/]|and)/i.test(text) && !/\bGo\s+(?:language|programming)\b/i.test(text)) continue;
     result.push(match[0]);
   }
+  // Technical methods/domain requirements in postings that name no vendor tools.
+  // Keep their own words, rather than inventing a stack for a pre-sales role.
+  for (const phrase of ['Technical Consulting', 'technical solution design', 'Sales Engineering', 'RFI/P/Q', 'data center', 'Network', 'Cloud', 'Tenable', 'CNAPP', 'CSPM', 'CWPP', 'OCI', 'DSPM', 'ASM/EASM', 'Zero Trust', 'NIST Cybersecurity Framework', 'CIS Benchmarks', 'CSA Cloud Controls Matrix', 'CVSS', 'EPSS', 'CISA KEV', 'CCSP', 'CKA', 'HashiCorp Terraform Associate']) {
+    const match = text.match(new RegExp(`(?<![\\w+#])${escape(phrase)}(?![\\w+#])`, 'i'));
+    if (match && !result.some((term) => term.toLowerCase() === match[0].toLowerCase())) result.push(match[0]);
+  }
   const core = coreRequirements(raw);
   return result.sort((a, b) => Number(new RegExp(escape(b), 'i').test(core)) - Number(new RegExp(escape(a), 'i').test(core)) || text.toLowerCase().indexOf(a.toLowerCase()) - text.toLowerCase().indexOf(b.toLowerCase()));
 }
 
 export function fallbackKeywords(raw: string) {
   const terms = literalPostingTerms(raw);
-  return { source: 'fallback' as const, structured: { required_skills: terms, tools_and_platforms: terms, priority_keywords: terms }, all: terms, highPriority: terms, mediumPriority: [], lowPriority: [], total: terms.length };
+  const tools = terms.filter((term) => TERMS.some((known) => known.toLowerCase() === term.toLowerCase()) && !/^(?:Agile|Scrum|Kanban|ITIL|TOGAF|FinOps|RAG|Machine Learning|Deep Learning|distributed systems|API design|serverless|high availability|disaster recovery)$/i.test(term));
+  return { source: 'fallback' as const, structured: { required_skills: terms, tools_and_platforms: tools, priority_keywords: terms }, all: terms, highPriority: terms, mediumPriority: [], lowPriority: [], total: terms.length };
 }

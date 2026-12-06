@@ -328,14 +328,6 @@ serve(async (req) => {
     const content = data.choices?.[0]?.message?.content;
 
     if (!content) return fallback();
-    if (!content) {
-      return new Response(JSON.stringify({ 
-        error: "No response from AI model" 
-      }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
 
     // Parse JSON response
     let keywords;
@@ -350,12 +342,6 @@ serve(async (req) => {
       keywords = JSON.parse(cleanContent);
     } catch (parseError) {
       return fallback();
-      return new Response(JSON.stringify({ 
-        error: "Failed to parse keyword extraction response" 
-      }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
     }
 
     // Benefits, logistics and boilerplate never leave this function, and each

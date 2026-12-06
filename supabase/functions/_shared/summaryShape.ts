@@ -45,6 +45,8 @@ export interface SummaryContext {
   targetTitle: string;
   /** Requirement phrases in the posting's own wording. */
   requirements: string[];
+  /** Mandatory core block terms rank ahead of frequency elsewhere in the posting. */
+  coreRequirementTerms?: string[];
   /** Bullet lines from PROFESSIONAL EXPERIENCE (leading "- " optional). */
   experienceBullets: string[];
   /** Original profile bullets, preferred for outcome prose and verbatim figures. */
@@ -827,8 +829,8 @@ export function buildJobSummary(ctx: SummaryContext): string {
     .sort((a, b) => b.fieldFit - a.fieldFit || b.requirements - a.requirements || a.index - b.index);
   if (!field || !ranked.length) return "";
   const relevant = target ? ranked.filter((b) => b.fieldFit).map((b) => b.bullet) : ranked.map((b) => b.bullet);
-  const rankedTerms = ctx.requirements.map((term, index) => ({ term, index, fit: bullets.filter((b) => evidencePhraseAppears(b, term)).length }))
-    .sort((a, b) => b.fit - a.fit || a.index - b.index).map((t) => t.term);
+  const rankedTerms = ctx.requirements.map((term, index) => ({ term, index, core: ctx.coreRequirementTerms?.some((t) => t.toLowerCase() === term.toLowerCase()) ? 1 : 0, fit: bullets.filter((b) => evidencePhraseAppears(b, term)).length }))
+    .sort((a, b) => b.core - a.core || b.fit - a.fit || a.index - b.index).map((t) => t.term);
   // The achievement stays field-specific, but the opener may use evidenced
   // posting skills from the whole CV. Restricting both to the achievement's
   // field discarded real AWS/Terraform evidence on a security application.
