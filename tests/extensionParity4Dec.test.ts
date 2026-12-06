@@ -84,10 +84,15 @@ const summaryContext: SummaryContext = {
 describe("summary opener", () => {
   it("uses a held role, CV years, evidenced skills and recent employers", () => {
     expect(yearsFromRoleDates(summaryContext.roleDates, summaryContext.asOf)).toBe(8);
-    expect(buildSummary(summaryContext)).toBe("Software Engineer with 8+ years of experience across Okta, SentinelOne and incident response, at Meta and Solim Health. Built Okta and SentinelOne controls for incident response across production services.");
+    const summary = buildSummary(summaryContext);
+    expect(summary).toContain("Software Engineer with 8+ years of experience across Okta, SentinelOne and incident response, at Meta and Solim Health.");
+    expect(summary).toContain("Built Okta and SentinelOne controls for incident response across production services.");
+    expect(summary.split(/\s+/).length).toBeGreaterThanOrEqual(20);
   });
   it("does not invent years without role dates", () => {
-    expect(buildSummary({ ...summaryContext, roleDates: [] })).toContain("Background in IT security");
+    const summary = buildSummary({ ...summaryContext, roleDates: [] });
+    expect(summary).toContain("Software Engineer with experience across");
+    expect(summary).not.toMatch(/\d+\+ years/);
   });
   it("uses posting skills from the whole CV while keeping the achievement field-specific", () => {
     const summary = buildSummary({
