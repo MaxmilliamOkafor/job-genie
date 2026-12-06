@@ -137,7 +137,7 @@ export function useProfile() {
     try {
       const safeUpdates: Partial<Profile> = {
         ...updates,
-        ...(Object.hasOwn(updates, 'zip_code') ? { zip_code: normalisePostcode(updates.zip_code) } : {}),
+        ...(Object.prototype.hasOwnProperty.call(updates, 'zip_code') ? { zip_code: normalisePostcode(updates.zip_code) } : {}),
         ...(updates.professional_experience ? { professional_experience: normalizeWorkExperience(updates.professional_experience as any) } : {}),
       };
 

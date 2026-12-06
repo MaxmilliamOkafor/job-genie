@@ -1,5 +1,7 @@
 import { evidencePhraseAppears } from "./documentChecks.ts";
 import { canonicalToolNames } from "./cvFinalQuality.ts";
+import { handsOnTerm } from './decemberRules.ts';
+import { coreRequirements } from './postingText.ts';
 /**
  * THE SUMMARY IS THE LINE THAT DECIDES WHETHER THE REST IS READ.
  *
@@ -564,7 +566,9 @@ function shortenClauseAtBoundaries(clause: string, maxLen: number): string {
 /** Posting responsibilities for summary ranking only, not the ATS denominator. */
 export function summaryRequirements(requirements: string[], posting: string): string[] {
   const responsibilities = ["client", "pre-sales", "workshop", "handover", "stakeholder", "delivery", "presentation", "consulting"];
-  return [...new Set([...requirements, ...responsibilities.filter((term) => evidencePhraseAppears(posting, term))])];
+  const core = coreRequirements(posting);
+  return [...new Set([...requirements, ...responsibilities.filter((term) => evidencePhraseAppears(posting, term))])].filter(handsOnTerm)
+    .sort((a, b) => Number(evidencePhraseAppears(core, b)) - Number(evidencePhraseAppears(core, a)));
 }
 
 export function pickOutcomes(experienceBullets: string[], requirements: string[] = [], roles: { title: string; bullets: string[] }[] = [], targetTitle = ""): string[] {
