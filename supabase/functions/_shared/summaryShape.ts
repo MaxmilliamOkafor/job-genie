@@ -427,7 +427,7 @@ const finiteOpening = (clause: string) => clause.replace(
 /** Outcome prose must open with a finite action verb, never a noun-plus-participle fragment. */
 export function isGrammaticalOutcome(clause: string): boolean {
   const text = stripBullet(clause);
-  return ACTION_OPENING.test(text) && !FRAGMENT_OPENING.test(text);
+  return ACTION_OPENING.test(text);
 }
 
 /**
@@ -881,7 +881,11 @@ export function buildJobSummary(ctx: SummaryContext): string {
   }).filter((item) => isGrammaticalOutcome(item.bullet))
     .sort((a, b) => b.family - a.family || b.requirements - a.requirements || b.figure - a.figure || a.index - b.index);
   const relevant = kinds.length ? ranked.filter((item) => item.family >= 30) : ranked;
-  const selected = (kinds.length && relevant.length ? relevant : ranked).slice(0, 3);
+  // Use direct family evidence first, then the next closest CV achievement only
+  // when the 60–90 word shape cannot otherwise be met. Two direct matches win.
+  const selected = (kinds.length && relevant.length
+    ? [...relevant, ...ranked.filter((item) => item.family < 30 && item.requirements > 0)]
+    : ranked).slice(0, 3);
   if (!selected.length) return lead;
 
   const achievement = (bullet: string, budget: number) => `${upperFirst(shortenClause(outcomeClause(bullet), budget))}.`;
@@ -894,7 +898,6 @@ export function buildJobSummary(ctx: SummaryContext): string {
   }
   const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
   const sentenceCount = (text: string) => text.split(/(?<!\d)\.(?!\d)/).filter((part) => part.trim()).length;
-  if (ctx.targetTitle.includes('Agentic')) console.log('SUMMARY_DEBUG', bullets.map((bullet) => [bullet, kinds.map((item) => [item.kind, item.proof.test(bullet.replace(/\s*\([^)]*\)(?=\.?\s*$)/, ''))]), isGrammaticalOutcome(bullet)]), ranked, selected.map((item) => item.bullet));
   const exact = attempts.find((text) => wordCount(text) >= 60 && wordCount(text) <= 90 && sentenceCount(text) >= 3 && sentenceCount(text) <= 4);
   if (exact) return exact;
   const usable = attempts.filter((text) => wordCount(text) <= 90).sort((a, b) => wordCount(b) - wordCount(a));

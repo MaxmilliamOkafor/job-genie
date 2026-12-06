@@ -21,6 +21,7 @@ import {
   PDFString,
   PDFArray,
 } from "https://esm.sh/pdf-lib@1.17.1";
+// @ts-expect-error esm.sh supplies the CommonJS default at runtime.
 import fontkit from "https://esm.sh/@pdf-lib/fontkit@1.1.1?target=denonext";
 import {
   Document as DocxDocument,

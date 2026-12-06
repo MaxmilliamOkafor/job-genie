@@ -126,6 +126,16 @@ describe('technical posting summary compatibility', () => {
     expect(ranked).not.toContain('speech analysis');
   });
 
+  test('Dell meets 60 words with the next closest achievement when security proof is alone', () => {
+    const security = 'Led the security architecture for a regulated financial services client, covering access control, credential rotation, network segmentation and encryption, and closed all but three gaps found in their ISO 27001 pre-audit.';
+    const cloud = "Built a UK retail client's move from a legacy application to AWS microservices on EKS, delivering 47 services in 11 months and cutting annual infrastructure cost through right sizing and reserved instances.";
+    const summary = buildJobSummary({ ...context, targetTitle: 'Senior Consultant, Enterprise Engineer, Cloud & Vulnerability Technologies', requirements: ['Python', 'AWS', 'Terraform'], experienceBullets: [security, cloud] });
+    expect(summary.split(/\s+/).length).toBeGreaterThanOrEqual(60);
+    expect(summary.split(/\s+/).length).toBeLessThanOrEqual(90);
+    expect(summary).toContain('security architecture');
+    expect(summary).toContain('AWS');
+  });
+
   test('McKesson leads with evidenced Java, APIs and CI/CD', () => {
     const java = 'Built Java backend services and REST APIs for regulated healthcare clients.';
     const pipeline = 'Introduced CI/CD with GitHub Actions across four delivery teams, taking releases from every two weeks to daily deployment.';
