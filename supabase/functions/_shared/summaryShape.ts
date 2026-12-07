@@ -172,6 +172,10 @@ const AREA_ALIASES: Record<string, RegExp> = {
   "ci/cd": /\b(?:ci\/cd|github actions|jenkins|argocd|build pipeline)\b/i,
   apis: /\b(?:apis?|rest|graphql)\b/i,
   api: /\b(?:apis?|rest|graphql)\b/i,
+  "regulatory reporting": /\bregulatory (?:data|reporting|submissions?|feeds?)\b/i,
+  "credit risk reporting": /\bcredit risk reporting\b/i,
+  "platform engineering": /\b(?:terraform|helm|kubernetes|eks|platform)\b/i,
+  "developer productivity": /\b(?:developer productivity|deployment|diagnostics|build pipeline)\b/i,
 };
 export function areaEvidenced(evidence: string, area: string): boolean {
   const term = String(area || "").trim().replace(/[.]+$/, "");
@@ -196,7 +200,7 @@ export function namedAreas(summary: string): string[] {
 }
 
 /** Vague endings that replace a bullet's concrete result. */
-export const VAGUE_ENDING = /\b(?:for improved accuracy|improving (?:operational )?efficiency|ensuring compliance|ensuring timely submissions|for better (?:results|outcomes)|driving (?:business )?value|enhancing (?:overall )?performance)\b/i;
+export const VAGUE_ENDING = /\b(?:for improved accuracy|improving (?:operational )?efficiency|ensuring compliance|ensuring timely submissions|for better (?:results|outcomes)|significantly improving|improving (?:performance|user satisfaction)|user satisfaction|driving (?:business )?value|enhancing (?:overall )?performance)\b/i;
 
 const NUMBER_WORD = /\b(?:\d[\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|single|billions?|millions?|daily|every)\b/gi;
 /** Every figure and concrete result of the source bullet survives in the reworded sentence. */
@@ -898,9 +902,16 @@ function applicationOpener(ctx: SummaryContext, strengths: string[]): string {
 export function buildJobSummary(ctx: SummaryContext): string {
   // Saved profile bullets are the source: a reworded CV bullet can lose its
   // figures ("four conflicting sources" became "for improved accuracy").
-  const sourceLines = (ctx.outcomeBullets?.length ? ctx.outcomeBullets : ctx.experienceBullets);
+  const saved = (ctx.outcomeBullets || []).map(stripBullet).filter(Boolean);
+  const restore = (line: string) => {
+    const words = new Set(tokens(line));
+    const best = saved.map((b) => ({ b, overlap: tokens(b).filter((w) => words.has(w)).length / Math.max(1, tokens(line).length) }))
+      .sort((x, y) => y.overlap - x.overlap)[0];
+    return best && best.overlap >= 0.35 && (!keepsFigures(line, best.b) || VAGUE_ENDING.test(line)) ? best.b : line;
+  };
+  const sourceLines = [...new Set(ctx.experienceBullets.length ? ctx.experienceBullets.map(stripBullet).map(restore) : saved)];
   const bullets = sourceLines.map(stripBullet).map((b) => b.replace(/\s*\([^)]*\)\s*\.?\s*$/, '.').replace(/\.\.$/, '.')).filter(Boolean);
-  const evidence = [...bullets, ...(ctx.supportingEvidence || [])].join("\n");
+  const evidence = [...bullets, ...saved, ...(ctx.supportingEvidence || [])].join("\n");
   const kinds = jobProofFor(ctx.targetTitle);
   const finance = kinds.some((item) => item.kind === 'finance');
   const platform = kinds.some((item) => item.kind === 'platform');
@@ -952,7 +963,7 @@ export function buildJobSummary(ctx: SummaryContext): string {
     .sort((a, b) => b.family - a.family || b.requirements - a.requirements || b.figure - a.figure || a.index - b.index);
   const relevant = kinds.length ? ranked.filter((item) => item.family >= 30) : ranked;
   const pool = (kinds.length && relevant.length
-    ? [...relevant, ...ranked.filter((item) => item.family < 30 && item.requirements > 0), ...ranked.filter((item) => item.family < 30 && item.requirements === 0)]
+    ? [...relevant, ...ranked.filter((item) => item.family < 30 && item.requirements > 0)]
     : ranked).slice(0, 6);
   if (!pool.length) return lead;
 
@@ -966,6 +977,7 @@ export function buildJobSummary(ctx: SummaryContext): string {
   const combos: number[][] = [];
   for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) combos.push([i, j]);
   for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) for (let k = j + 1; k < pool.length; k++) combos.push([i, j, k]);
+  for (let i = 0; i < pool.length; i++) combos.push([i]);
   combos.sort((a, b) => a.reduce((x, y) => x + y, 0) / a.length - b.reduce((x, y) => x + y, 0) / b.length || a.length - b.length);
   const attempts = combos.map((combo) => [lead, ...combo.map((i) => sentence(pool[i].bullet))].join(' ').replace(/\s+/g, ' ').trim());
   const exact = attempts.find(fits);
