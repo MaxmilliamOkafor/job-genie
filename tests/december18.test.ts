@@ -576,9 +576,10 @@ describe('18 December third follow-up: the summary always opens and proves', () 
 
   test('the whole advert is read: no cut under 20,000 characters', () => {
     const fn = (p: string) => readFileSync(join(import.meta.dir, '..', 'supabase', 'functions', p), 'utf8');
-    for (const p of ['extract-keywords-ai/index.ts', 'tailor-application/index.ts', 'tailor-application/letterSlots.ts']) {
+    for (const p of ['extract-keywords-ai/index.ts', 'tailor-application/index.ts', 'tailor-application/letterSlots.ts', '_shared/fastTailoring.ts']) {
       const cuts = [...fn(p).matchAll(/(?:description|posting|JD|jobText|sectioned\.text)[^;\n]{0,60}\.(?:substring|slice)\(0, (\d{4,})\)/gi)].map((m) => +m[1]);
       for (const c of cuts) expect(c).toBeGreaterThanOrEqual(20000);
+      if (/fastTailoring|extract-keywords/.test(p)) expect(cuts.length).toBeGreaterThan(0);
     }
     const tail = 'Requirements: You have run warehousing programmes and contact center migrations.';
     const long = `${'About the role. You will work with customers every day on their accounts. '.repeat(240)}\n${tail}`;
