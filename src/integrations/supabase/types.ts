@@ -182,6 +182,28 @@ export type Database = {
         }
         Relationships: []
       }
+      board_names: {
+        Row: {
+          fetched_at: string
+          name: string | null
+          provider: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          fetched_at?: string
+          name?: string | null
+          provider: string
+          token: string
+        }
+        Update: {
+          fetched_at?: string
+          name?: string | null
+          provider?: string
+          token?: string
+        }
+        Relationships: []
+      }
       broken_link_reports: {
         Row: {
           created_at: string
