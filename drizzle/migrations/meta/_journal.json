@@ -64,6 +64,13 @@
       "when": 1797646644610,
       "tag": "0008_board_names",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797647703227,
+      "tag": "0009_job_pool_search_index_small_backlog",
+      "breakpoints": true
     }
   ]
 }
