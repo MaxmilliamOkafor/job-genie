@@ -48,3 +48,4 @@
 - Open: extension side must write pending_screening_answers and verify committed selections via selectionCommitted()
 
 - [x] Seventh follow-up release: deploy tailor-application and answer-questions, push to GitHub main with the no-delete check
+- [x] Job import writes only new or changed vacancies (ingest-jobs), deployed; first live run still to be observed (database not answering)
