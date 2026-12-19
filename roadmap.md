@@ -46,3 +46,5 @@
 - Extension sync: application_answers + screening_answers + always_confirm_questions; pending_screening_answers inbox
 - Tests: tests/screeningAnswers.test.ts (bun test) 13 pass
 - Open: extension side must write pending_screening_answers and verify committed selections via selectionCommitted()
+
+- [x] Seventh follow-up release: deploy tailor-application and answer-questions, push to GitHub main with the no-delete check
