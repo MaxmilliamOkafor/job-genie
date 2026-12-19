@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ATSScoreAnimator } from '@/components/dashboard/ATSScoreAnimator';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -41,6 +41,9 @@ import {
   Target,
 } from 'lucide-react';
 import { useApplications } from '@/hooks/useApplications';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { loadApplicationDocuments } from '@/lib/applicationList';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 
@@ -50,6 +53,22 @@ const Applications = () => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [viewingApplication, setViewingApplication] = useState<any | null>(null);
+  // The list holds no document text: it is fetched when one application is viewed.
+  const { user } = useAuth();
+  const [docs, setDocs] = useState<{ id: string; tailored_resume: string | null; tailored_cover_letter: string | null } | null>(null);
+  useEffect(() => {
+    const id = viewingApplication?.id;
+    if (!id || !user) return;
+    let live = true;
+    loadApplicationDocuments(supabase, id, user.id)
+      .then((loaded) => live && setDocs({ id, ...loaded }))
+      .catch(() => live && toast.error('This document could not be loaded.'));
+    return () => {
+      live = false;
+    };
+  }, [viewingApplication?.id, user]);
+  const viewedDocs = (app: { id: string }) =>
+    docs?.id === app.id ? docs : { tailored_resume: 'Loading...', tailored_cover_letter: 'Loading...' };
 
   const filteredApplications = useMemo(() => {
     if (!searchTerm) return applications;
@@ -329,7 +348,7 @@ const Applications = () => {
                                       variant="outline"
                                       onClick={() =>
                                         handleCopy(
-                                          app.tailored_resume || '',
+                                          viewedDocs(app).tailored_resume || '',
                                           app.id,
                                           'resume'
                                         )
@@ -347,7 +366,7 @@ const Applications = () => {
                                       variant="outline"
                                       onClick={() =>
                                         handleDownloadPDF(
-                                          app.tailored_resume || '',
+                                          viewedDocs(app).tailored_resume || '',
                                           `resume-${app.job?.company || 'job'}`
                                         )
                                       }
@@ -358,7 +377,7 @@ const Applications = () => {
                                   </div>
                                   <ScrollArea className="h-[400px] rounded-lg border bg-muted/30 p-4">
                                     <pre className="whitespace-pre-wrap text-sm">
-                                      {app.tailored_resume || 'No tailored resume available'}
+                                      {viewedDocs(app).tailored_resume || 'No tailored resume available'}
                                     </pre>
                                   </ScrollArea>
                                 </TabsContent>
@@ -369,7 +388,7 @@ const Applications = () => {
                                       variant="outline"
                                       onClick={() =>
                                         handleCopy(
-                                          app.tailored_cover_letter || '',
+                                          viewedDocs(app).tailored_cover_letter || '',
                                           app.id,
                                           'cover'
                                         )
@@ -387,7 +406,7 @@ const Applications = () => {
                                       variant="outline"
                                       onClick={() =>
                                         handleDownloadPDF(
-                                          app.tailored_cover_letter || '',
+                                          viewedDocs(app).tailored_cover_letter || '',
                                           `cover-letter-${app.job?.company || 'job'}`
                                         )
                                       }
@@ -398,7 +417,7 @@ const Applications = () => {
                                   </div>
                                   <ScrollArea className="h-[400px] rounded-lg border bg-muted/30 p-4">
                                     <pre className="whitespace-pre-wrap text-sm">
-                                      {app.tailored_cover_letter ||
+                                      {viewedDocs(app).tailored_cover_letter ||
                                         'No tailored cover letter available'}
                                     </pre>
                                   </ScrollArea>
