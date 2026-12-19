@@ -517,6 +517,7 @@ export type Database = {
         Row: {
           city: string | null
           company: string
+          content_hash: string | null
           country_code: string | null
           dedupe_key: string | null
           department: string | null
@@ -554,6 +555,7 @@ export type Database = {
         Insert: {
           city?: string | null
           company: string
+          content_hash?: string | null
           country_code?: string | null
           dedupe_key?: string | null
           department?: string | null
@@ -590,6 +592,7 @@ export type Database = {
         Update: {
           city?: string | null
           company?: string
+          content_hash?: string | null
           country_code?: string | null
           dedupe_key?: string | null
           department?: string | null
