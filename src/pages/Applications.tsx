@@ -67,8 +67,9 @@ const Applications = () => {
       live = false;
     };
   }, [viewingApplication?.id, user]);
+  const docsReady = (app: { id: string }) => docs?.id === app.id;
   const viewedDocs = (app: { id: string }) =>
-    docs?.id === app.id ? docs : { tailored_resume: 'Loading...', tailored_cover_letter: 'Loading...' };
+    docs?.id === app.id ? docs : { tailored_resume: null, tailored_cover_letter: null };
 
   const filteredApplications = useMemo(() => {
     if (!searchTerm) return applications;
@@ -165,7 +166,11 @@ const Applications = () => {
                   <Briefcase className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{stats.total}</p>
+                  {isLoading ? (
+                    <Skeleton className="h-8 w-10" role="status" aria-label="Loading" />
+                  ) : (
+                    <p className="text-2xl font-bold">{stats.total}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">Total</p>
                 </div>
               </div>
@@ -178,7 +183,11 @@ const Applications = () => {
                   <CheckCircle className="h-5 w-5 text-info" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{stats.applied}</p>
+                  {isLoading ? (
+                    <Skeleton className="h-8 w-10" role="status" aria-label="Loading" />
+                  ) : (
+                    <p className="text-2xl font-bold">{stats.applied}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">Applied</p>
                 </div>
               </div>
@@ -191,7 +200,11 @@ const Applications = () => {
                   <MessageSquare className="h-5 w-5 text-warning" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{stats.interviewing}</p>
+                  {isLoading ? (
+                    <Skeleton className="h-8 w-10" role="status" aria-label="Loading" />
+                  ) : (
+                    <p className="text-2xl font-bold">{stats.interviewing}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">Interviewing</p>
                 </div>
               </div>
@@ -204,7 +217,11 @@ const Applications = () => {
                   <Check className="h-5 w-5 text-success" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{stats.offered}</p>
+                  {isLoading ? (
+                    <Skeleton className="h-8 w-10" role="status" aria-label="Loading" />
+                  ) : (
+                    <p className="text-2xl font-bold">{stats.offered}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">Offered</p>
                 </div>
               </div>
@@ -217,7 +234,11 @@ const Applications = () => {
                   <XCircle className="h-5 w-5 text-destructive" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{stats.rejected}</p>
+                  {isLoading ? (
+                    <Skeleton className="h-8 w-10" role="status" aria-label="Loading" />
+                  ) : (
+                    <p className="text-2xl font-bold">{stats.rejected}</p>
+                  )}
                   <p className="text-xs text-muted-foreground">Rejected</p>
                 </div>
               </div>
@@ -346,6 +367,7 @@ const Applications = () => {
                                     <Button
                                       size="sm"
                                       variant="outline"
+                                      disabled={!docsReady(app)}
                                       onClick={() =>
                                         handleCopy(
                                           viewedDocs(app).tailored_resume || '',
@@ -364,6 +386,7 @@ const Applications = () => {
                                     <Button
                                       size="sm"
                                       variant="outline"
+                                      disabled={!docsReady(app)}
                                       onClick={() =>
                                         handleDownloadPDF(
                                           viewedDocs(app).tailored_resume || '',
@@ -377,7 +400,7 @@ const Applications = () => {
                                   </div>
                                   <ScrollArea className="h-[400px] rounded-lg border bg-muted/30 p-4">
                                     <pre className="whitespace-pre-wrap text-sm">
-                                      {viewedDocs(app).tailored_resume || 'No tailored resume available'}
+                                      {docsReady(app) ? viewedDocs(app).tailored_resume || 'No tailored resume available' : 'Loading...'}
                                     </pre>
                                   </ScrollArea>
                                 </TabsContent>
@@ -386,6 +409,7 @@ const Applications = () => {
                                     <Button
                                       size="sm"
                                       variant="outline"
+                                      disabled={!docsReady(app)}
                                       onClick={() =>
                                         handleCopy(
                                           viewedDocs(app).tailored_cover_letter || '',
@@ -404,6 +428,7 @@ const Applications = () => {
                                     <Button
                                       size="sm"
                                       variant="outline"
+                                      disabled={!docsReady(app)}
                                       onClick={() =>
                                         handleDownloadPDF(
                                           viewedDocs(app).tailored_cover_letter || '',
@@ -417,8 +442,7 @@ const Applications = () => {
                                   </div>
                                   <ScrollArea className="h-[400px] rounded-lg border bg-muted/30 p-4">
                                     <pre className="whitespace-pre-wrap text-sm">
-                                      {viewedDocs(app).tailored_cover_letter ||
-                                        'No tailored cover letter available'}
+                                      {docsReady(app) ? viewedDocs(app).tailored_cover_letter || 'No tailored cover letter available' : 'Loading...'}
                                     </pre>
                                   </ScrollArea>
                                 </TabsContent>
