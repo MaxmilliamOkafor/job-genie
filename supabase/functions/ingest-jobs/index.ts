@@ -129,8 +129,18 @@ Deno.serve(async (req) => {
     // a time: parallel writers queue behind each other on the search index and
     // time out, which also slows every other read.
     let writeQueue: Promise<unknown> = Promise.resolve();
+    // After each save the queue rests for as long as the save took (two seconds
+    // at most), so the database is free for readers at least half of the time.
     const oneWriter = <T>(work: () => Promise<T>): Promise<T> => {
-      const next = writeQueue.then(work, work);
+      const paced = async () => {
+        const began = Date.now();
+        try {
+          return await work();
+        } finally {
+          await new Promise((resolve) => setTimeout(resolve, Math.min(Date.now() - began, 2_000)));
+        }
+      };
+      const next = writeQueue.then(paced, paced);
       writeQueue = next.catch(() => undefined);
       return next;
     };
