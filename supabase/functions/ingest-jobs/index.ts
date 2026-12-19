@@ -30,6 +30,9 @@ const ID_CHUNK = 100;
 // starts, so a backlog is worked off over several runs. A normal run writes
 // far fewer (unchanged vacancies are skipped) and never reaches it.
 const WRITE_BUDGET = 1_500;
+// No save starts after this point, so the run always ends inside the function's
+// time limit and records its result. What is left is written on the board's next visit.
+const HARD_STOP_MS = 115_000;
 
 async function getJson(url: string, timeoutMs = 20_000): Promise<any> {
   const controller = new AbortController();
@@ -172,7 +175,13 @@ Deno.serve(async (req) => {
         const { write, unchanged } = await planWrites(jobs, saved);
         skipped += unchanged;
         written += write.length;
+        let cutShort = false;
         for (let i = 0; i < write.length; i += UPSERT_CHUNK) {
+          if (Date.now() - startedAt > HARD_STOP_MS) {
+            cutShort = true;
+            written -= write.length - i;
+            break;
+          }
           const chunk = write.slice(i, i + UPSERT_CHUNK);
           const { data: upserted, error: upsertError } = await oneWriter(() =>
             supabase.from('job_pool').upsert(chunk, { onConflict: 'provider,external_id' }).select('first_seen_at'),
@@ -185,7 +194,7 @@ Deno.serve(async (req) => {
 
         // 2b. Delisting: a vacancy the employer's own feed no longer lists is closed.
         // Only when we saw the whole board: a saved open vacancy the feed did not list is gone.
-        if (!truncated) {
+        if (!truncated && !cutShort) {
           const goneIds = delistedIds(saved, jobs);
           for (let i = 0; i < goneIds.length; i += ID_CHUNK) {
             const { data: gone, error: goneError } = await oneWriter(() =>
