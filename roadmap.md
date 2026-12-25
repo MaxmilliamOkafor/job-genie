@@ -56,3 +56,11 @@
 - [x] Deploy search-jobs-google after tests pass
 - [x] Pushed to GitHub main (4615469, fc8f3ed)
 - [ ] Open: extension still writes legal-entity codes and check-page titles itself (the website shows and searches them tidied); 80 or so vendor marketing pages saved as jobs await the owner's decision
+
+## 25 December: branch update
+- [x] Copy and deploy changed function source from fix/files-autofill-email at 507a5fa; report unchanged functions.
+- [x] Replace application Summary with recruiter composition; update guards and tests; show three job-family examples.
+- [x] Require authentication for PDFs and key validation; retire deployed test-openai only.
+- [x] Update scheduled callbacks before enabling import/link-check authentication; verify schedule and Refresh now.
+- [x] Block private destinations and unsafe redirects in validate-job-urls; leave unused gmail-oauth unchanged.
+- [x] Apply safe dependency fixes, run website tests, deploy affected functions, no frontend publication.

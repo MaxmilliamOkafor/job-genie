@@ -168,6 +168,12 @@ const SKILLS_HEAD = /^(TECHNICAL SKILLS|SKILLS|CORE SKILLS|KEY SKILLS|TECHNICAL 
   // "Human-in-the-loop Review").
   const JF_EEO = /\b(?:equal (?:employment )?opportunit|committed to (?:building|creating|fostering|providing|ensuring|diversity)|evaluate (?:all )?candidates|without regard to|protected (?:veteran|characteristic)|reasonable accommodations?|privacy (?:policy|notice)|e-verify)/i;
   // Both pure and asked for on every pass of the fit: kept once per ad.
+  // Notices to applicants, not the job (132 ads from 22 employers, 23 Dec 2026):
+  // "Stay alert to recruitment fraud", "export controls and licensing
+  // requirements", "written communication be compatible with screen readers" put
+  // Recruitment, Licensing and Written communication on the CV. Whole sentence
+  // goes; the same word asked for anywhere else still counts.
+  const JF_NOTICE = /\brecruitment (?:fraud|scams?|privacy)\b|\bcompatible with screen readers\b|\bcompatible screen reader\b|\bexport controls? and licensing\b|\bcameras? on during\b|\bautomated employment decision tools?\b|\bcandidate (?:information is|privacy (?:policy|notice|statement))\b|\baccommodations? (?:throughout|during|in) (?:the|our) (?:recruit\w*|hiring|interview|application)\b|\b(?:recruitment|recruiting) and hiring process\b/i;
   const JF_SKILL_AD_MEMO = new Map();
   function jfSkillAd(ad, company) {
     const mk = String(company || '') + '\u0000' + String(ad || '');
@@ -197,7 +203,7 @@ const SKILLS_HEAD = /^(TECHNICAL SKILLS|SKILLS|CORE SKILLS|KEY SKILLS|TECHNICAL 
       // "consistent with legal requirements" and "the creativity [our office
       // culture] brings to the table" put Consistent and Creativity on the CV.
       // "Resolve issues" in the same pitch stays: a real scan lists it.
-      out.push(l.split(/(?<=[.!?])\s+/).map((q) => (JF_EEO.test(q) ? q.replace(/\bcommitted\b/gi, ' ') : q))
+      out.push(l.split(/(?<=[.!?])\s+/).filter((q) => !JF_NOTICE.test(q)).map((q) => (JF_EEO.test(q) ? q.replace(/\bcommitted\b/gi, ' ') : q))
         .map((q) => (/\b(?:office|company|our) culture\b/i.test(q) ? q.replace(/\bcreativity\b/gi, ' ') : q))
         .join(' ')
         .replace(/\b(?:(?:stays?|remains?|kept|keeps?)\s+consistent\b|consistent(?=\s+(?:with|across)\b))/gi, ' ')
@@ -1232,7 +1238,12 @@ const JF_THEMES = [
 
 export interface JobscanFitOptions { posting: string; jobTitle?: string; company?: string; address?: string; town?: string; maxWords?: number; excluded?: unknown[]; /** Website only: the summary came from the tailoring model, so its proof is scored bare on the first run. */ freshSummary?: boolean }
 export interface JobscanFitResult { text: string; changes: string[]; words?: number }
-export const fitToJobscan: (text: string, opts: JobscanFitOptions) => JobscanFitResult = jobscanFit as any;
+export const fitToJobscan = (text: string, opts: JobscanFitOptions): JobscanFitResult => {
+  const summary = /((?:PROFESSIONAL SUMMARY|SUMMARY|PROFILE)\n)([^\n]+Aiming to apply this expertise to the[^\n]+)(?=\n|$)/.exec(text);
+  const out = jobscanFit(text, opts) as JobscanFitResult;
+  if (summary) out.text = out.text.replace(/((?:PROFESSIONAL SUMMARY|SUMMARY|PROFILE)\n)[^\n]+/, (_, head) => head + summary[2]);
+  return out;
+};
 /** True when the owner's Excluded terms list (term or any cover) names this term. */
 export const isExcludedTerm: (term: string, excluded?: unknown[]) => boolean = ((term: string, excluded?: unknown[]) => jfExcluded(term, { excluded: Array.isArray(excluded) ? excluded : [] })) as any;
 export const adToolsOf: (ad: string, company?: string) => string[] = adTools as any;
